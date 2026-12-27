@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang=es>
+<head>
+  <meta charset=utf-8>
+  <meta name=viewport content=width=device-width, initial-scale=1>
+  <title>Administrar vuelos - Vuelos desde Panamá</title>
+  <link href=https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap rel=stylesheet>
+  <link rel=stylesheet href="styles.css?v=3">
+</head>
+<body>
+  <header>
+    <nav aria-label=Principal>
+      <a href=index.html>Reservas</a>
+      <a href=admindb.html aria-current=page>Administrar vuelos</a>
+    </nav>
+    <h1>Salidas desde Panamá</h1>
+    <p>Aeropuerto Internacional de Tocumen (PTY)</p>
+  </header>
+  <main>
+    <p class=lead>Crea, edita o elimina vuelos. Los cambios se reflejan en la página de reservas.</p>
+
+    <section class=panel>
+      <h2 id=form-title>Agregar vuelo</h2>
+      <form id=flight-form>
+        <input type=hidden name=id id=flight-id>
+        <label>Código
+          <input name=code id=code maxlength=8 required placeholder=LAB123 autocomplete=off>
+        </label>
+        <label>Origen (IATA)
+          <input name=origin id=origin maxlength=3 minlength=3 required placeholder=PTY value=PTY autocomplete=off>
+        </label>
+        <label>Destino (IATA)
+          <input name=destination id=destination maxlength=3 minlength=3 required placeholder=MIA autocomplete=off>
+        </label>
+        <label>Fecha y hora de salida
+          <input name=departure id=departure type=datetime-local required>
+        </label>
+        <label>Asientos disponibles
+          <input name=seats id=seats type=number min=0 step=1 required placeholder=30>
+        </label>
+        <div class=form-actions>
+          <button type=submit id=save-btn>Guardar vuelo</button>
+          <button type=button id=cancel-btn class=btn-secondary hidden>Cancelar edición</button>
+        </div>
+      </form>
+      <p id=msg class=msg-ok role=status aria-live=polite></p>
+    </section>
+
+    <section class=panel>
+      <h2>Vuelos registrados</h2>
+      <ul id=admin-flights class=admin-list aria-label=Listado de vuelos></ul>
+    </section>
+  </main>
+  <footer>Proyecto de reservas de vuelos, Panamá</footer>
+  <script src=admin.js></script>
+</body>
+</html>

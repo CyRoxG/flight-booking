@@ -1,0 +1,54 @@
+{
+  "uid": "airline",
+  "title": "Reservas de vuelos",
+  "panels": [
+    {"id": 1, "title": "Servicios activos", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prom"}, "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}, "targets": [{"expr": "up", "refId": "A"}]},
+    {"id": 2, "title": "Solicitudes por segundo", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prom"}, "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}, "targets": [{"expr": "sum by (status) (rate(api_requests_total[1m]))", "refId": "A"}]},
+    {"id": 3, "title": "Reservas creadas", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prom"}, "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}, "targets": [{"expr": "bookings_total", "refId": "A"}]},
+    {"id": 4, "title": "Conexiones Nginx", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prom"}, "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}, "targets": [{"expr": "nginx_connections_active", "refId": "A"}]},
+    {"id": 5, "title": "Conexiones MariaDB", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prom"}, "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8}, "targets": [{"expr": "mysql_global_status_threads_connected", "refId": "A"}]},
+    {
+      "id": 6,
+      "title": "Servidor Web",
+      "description": "UP (verde): el exportador conecto a Nginx y leyo stub_status. DOWN (rojo): el exportador no logra conectarse a Nginx.",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prom"},
+      "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8},
+      "targets": [{"expr": "nginx_up", "refId": "A", "instant": true, "legendFormat": "Nginx"}],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto",
+        "percentChangeColorMode": "standard"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {"text": "DOWN", "color": "red", "index": 0},
+                "1": {"text": "UP", "color": "green", "index": 1}
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "red", "value": null},
+              {"color": "green", "value": 1}
+            ]
+          }
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "refresh": "10s",
+  "time": {"from": "now-30m", "to": "now"},
+  "schemaVersion": 39
+}

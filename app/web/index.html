@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vuelos desde Panamá</title>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+  <header>
+    <nav aria-label="Principal">
+      <a href="index.html" aria-current="page">Reservas</a>
+      <a href="admindb.html">Administrar vuelos</a>
+    </nav>
+    <h1>Salidas desde Panamá</h1>
+    <p>Aeropuerto Internacional de Tocumen (PTY)</p>
+  </header>
+  <main>
+    <ul id="flights" aria-label="Vuelos disponibles"></ul>
+    <p id="msg" role="status"></p>
+    <div class="columns">
+      <section>
+        <h2>Reservar asiento</h2>
+        <form id="book">
+          <label>Vuelo <select name="flight_id" required></select></label>
+          <label>Nombre completo <input name="name" maxlength="100" required></label>
+          <label>Pasaporte o cédula <input name="document" maxlength="20" required></label>
+          <label>Correo <input name="email" type="email" maxlength="120" required></label>
+          <button>Reservar</button>
+        </form>
+      </section>
+      <section>
+        <h2>Mis reservas</h2>
+        <form id="search">
+          <label>Pasaporte o cédula <input name="document" required></label>
+          <button>Buscar</button>
+        </form>
+        <ul id="mine"></ul>
+      </section>
+    </div>
+  </main>
+  <footer>Proyecto de reservas de vuelos, Panamá</footer>
+  <script src="app.js"></script>
+</body>
+</html>

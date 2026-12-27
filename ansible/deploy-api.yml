@@ -1,0 +1,84 @@
+---
+- name: Desplegar el sistema de reservas
+  hosts: airline
+  vars:
+    app_dir: /opt/airline
+    monitoring: false
+    db_password: "{{ lookup('env', 'DB_PASSWORD') }}"
+    db_root_password: "{{ lookup('env', 'DB_ROOT_PASSWORD') }}"
+    grafana_password: "{{ lookup('env', 'GRAFANA_PASSWORD') }}"
+  tasks:
+    - name: Verificar que existan las contraseñas
+      ansible.builtin.assert:
+        that: [db_password | length > 0, db_root_password | length > 0, grafana_password | length > 0]
+        fail_msg: Exporta DB_PASSWORD, DB_ROOT_PASSWORD y GRAFANA_PASSWORD
+
+    - name: Crear carpeta de llaves APT
+      ansible.builtin.file: { path: /etc/apt/keyrings, state: directory, mode: "0755" }
+
+    - name: Descargar llave de Docker
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+
+    - name: Agregar repositorio de Docker
+      ansible.builtin.apt_repository:
+        repo: >-
+          deb [arch={{ 'arm64' if ansible_facts["architecture"] == 'aarch64' else 'amd64' }}
+          signed-by=/etc/apt/keyrings/docker.asc]
+          https://download.docker.com/linux/ubuntu {{ ansible_facts["distribution_release"] }} stable
+        filename: docker
+
+    - name: Instalar Docker Engine y Compose
+      ansible.builtin.apt:
+        name: [docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin]
+        state: present
+        update_cache: true
+
+    - name: Ajustar ulimit del script de inicio (entorno contenedor)
+      ansible.builtin.replace:
+        path: /etc/init.d/docker
+        regexp: 'ulimit -Hn'
+        replace: 'ulimit -n'
+
+    - name: Verificar estado de Docker
+      ansible.builtin.command: service docker status
+      register: docker_status
+      changed_when: false
+      failed_when: false
+
+    - name: Iniciar Docker
+      ansible.builtin.command: service docker start
+      when: docker_status.rc != 0
+      register: start
+      changed_when: "'Starting' in start.stdout"
+
+    - name: Esperar al daemon
+      ansible.builtin.command: docker info
+      register: info
+      until: info.rc == 0
+      retries: 15
+      delay: 3
+      changed_when: false
+
+    - name: Copiar la aplicación
+      ansible.builtin.copy:
+        src: ../app/
+        dest: "{{ app_dir }}/"
+        mode: preserve
+
+    - name: Configurar variables de entorno
+      ansible.builtin.template:
+        src: templates/env.j2
+        dest: "{{ app_dir }}/.env"
+        mode: "0600"
+
+    - name: Levantar contenedores
+      ansible.builtin.command:
+        cmd: >-
+          docker compose {{ '--profile monitoring' if monitoring | bool else '' }}
+          up -d --build --wait
+        chdir: "{{ app_dir }}"
+      register: up
+      changed_when: "'Started' in up.stderr or 'Created' in up.stderr"

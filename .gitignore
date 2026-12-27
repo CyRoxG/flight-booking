@@ -1,0 +1,42 @@
+# Environment / secrets
+.env
+*.env
+!.env.example
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+tfplan
+crash.log
+
+# Ansible
+inventory.ini
+*.retry
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Keys / certs
+*.pem
+*.key
+*.pub
+id_rsa*
+id_ed25519*
+
+# Backups / dumps
+*.bak
+*.sql.gz
+*.dump
+backups/

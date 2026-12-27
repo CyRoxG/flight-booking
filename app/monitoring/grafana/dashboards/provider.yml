@@ -1,0 +1,3 @@
+apiVersion: 1
+providers:
+  - { name: airline, options: { path: /etc/grafana/provisioning/dashboards } }
